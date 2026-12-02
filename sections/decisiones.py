@@ -17,12 +17,9 @@ SELECT
   m.nivel_pred,
   m.prob_alta,
   m.prob_media,
-  m.prob_baja,
-  m.algoritmo,
-  m.fecha_ejecucion
+  m.prob_baja
 FROM public.mineria_propension m
 JOIN public.dim_usuario du ON du.usuario_sk = m.usuario_sk
-WHERE m.fecha_ejecucion = (SELECT MAX(fecha_ejecucion) FROM public.mineria_propension)
 ORDER BY m.prob_alta DESC;
 """
 
@@ -136,6 +133,6 @@ def render():
         )
 
     st.caption(
-        f"Modelo: {df['algoritmo'].iloc[0]} · Última corrida: {df['fecha_ejecucion'].iloc[0]} · "
+        f"Modelo: Random Forest (Orange Data Mining) · "
         f"Ticket promedio histórico: ${ticket_promedio:,.0f}"
     )

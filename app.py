@@ -30,8 +30,8 @@ with st.sidebar:
         st.image("assets/logo.png", width=55)
     with c2:
         st.markdown(
-            "<div style='font-weight:800;font-size:13px;line-height:1.25;margin-top:6px;'>"
-            "AGROLINK<br/><span style='font-weight:400;opacity:0.75;font-size:11px;'>Business Intelligence</span></div>",
+            "<div class='brand-title' style='margin-top:6px;'>AGROLINK</div>"
+            "<div class='brand-sub'>Business Intelligence</div>",
             unsafe_allow_html=True,
         )
     st.markdown("<hr style='margin:14px 0;opacity:0.15;'>", unsafe_allow_html=True)

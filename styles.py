@@ -1,32 +1,46 @@
-"""Identidad visual Agrolink BI - tema oscuro."""
+"""Identidad visual Agrolink BI - adaptada al diseno de la app AgroLink.
 
-BG_MAIN = "#0E1512"
-BG_CARD = "#162019"
-BG_CARD_SOFT = "#1B2820"
-BG_SIDEBAR = "#0A0F0C"
-BORDE = "#243229"
+Paleta, tipografia (Cinzel / Cormorant SC para titulos, Plus Jakarta Sans para texto),
+tarjetas redondeadas y boton activo crema, igual que la aplicacion.
+Los nombres de constantes y funciones se mantienen igual para no tocar las secciones.
+"""
 
-VERDE_ACENTO = "#5F9470"      # verde principal (barras, iconos)
-VERDE_CLARO = "#A9D2B3"       # lineas / highlights claros
-DORADO = "#C9A66B"            # acento dorado (activo, decision)
-DORADO_SUAVE = "#E3C98E"
+# --- paleta AgroLink ---------------------------------------------------------
+BG_MAIN = "#131A17"          # fondo de la app
+BG_CARD = "#1F2823"          # tarjetas
+BG_CARD_SOFT = "#2A3A32"     # tarjetas secundarias / hover
+BG_SIDEBAR = "#0F1512"
+BORDE = "#34443B"
 
-TEXTO_CLARO = "#F2F0EB"
-TEXTO_MUTED = "#8FA293"
+VERDE_ACENTO = "#5E8C6A"     # salvia (barras, iconos)
+VERDE_CLARO = "#A9D2B3"      # lineas / highlights claros
+DORADO = "#B5A05A"           # ocre claro (acento, antes dorado)
+DORADO_SUAVE = "#D9C98A"
+
+CREMA = "#E8E4D6"            # texto principal y boton activo
+BANNER = "#DCE3CD"           # banner claro (como "Conviertete en vendedor")
+TEXTO_CLARO = CREMA
+TEXTO_MUTED = "#9FA89F"
+ROJO = "#C97B6A"
 
 # paleta para graficas Plotly
-COLORWAY = [VERDE_ACENTO, DORADO, VERDE_CLARO, DORADO_SUAVE, "#7FB08A"]
+COLORWAY = [VERDE_ACENTO, DORADO, CREMA, VERDE_CLARO, ROJO]
+
+FUENTE_TITULO = "'Cinzel', 'Cormorant SC', Cambria, Georgia, serif"
+FUENTE_SC = "'Cormorant SC', 'Cinzel', Cambria, Georgia, serif"
+FUENTE_TEXTO = "'Plus Jakarta Sans', 'Segoe UI', Calibri, Arial, sans-serif"
 
 
 def plotly_layout(fig, title=None):
-    """Aplica el tema oscuro de Agrolink a cualquier figura de Plotly."""
+    """Aplica el tema AgroLink a cualquier figura de Plotly."""
     fig.update_layout(
         paper_bgcolor=BG_CARD,
         plot_bgcolor=BG_CARD,
-        font=dict(color=TEXTO_CLARO, family="Arial, sans-serif", size=12),
-        title=dict(text=title, font=dict(color=TEXTO_CLARO, size=14)) if title else None,
-        margin=dict(l=10, r=10, t=40 if title else 10, b=10),
+        font=dict(color=TEXTO_CLARO, family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif", size=12),
+        title=dict(text=title, font=dict(color=TEXTO_CLARO, size=15, family="Cinzel, Cambria, serif")) if title else None,
+        margin=dict(l=14, r=14, t=44 if title else 14, b=14),
         legend=dict(font=dict(color=TEXTO_CLARO)),
+        colorway=COLORWAY,
     )
     fig.update_xaxes(showgrid=True, gridcolor=BORDE, zerolinecolor=BORDE, color=TEXTO_MUTED)
     fig.update_yaxes(showgrid=True, gridcolor=BORDE, zerolinecolor=BORDE, color=TEXTO_MUTED)
@@ -38,22 +52,65 @@ def inject_css():
     st.markdown(
         f"""
         <style>
-        .stApp {{ background-color: {BG_MAIN}; }}
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+SC:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+        /* tipografia solo en texto, nunca en elementos de iconos */
+        .stApp {{ font-family: {FUENTE_TEXTO}; }}
+        .stApp [data-testid="stMarkdownContainer"] p,
+        .stApp [data-testid="stMarkdownContainer"] li,
+        .stApp label p, .stApp button p,
+        .stApp input, .stApp textarea,
+        .stApp [data-testid="stCaptionContainer"],
+        .stApp [data-testid="stMetricValue"], .stApp [data-testid="stMetricLabel"] p {{
+            font-family: {FUENTE_TEXTO};
+        }}
+        /* los iconos de Streamlit usan su propia fuente: se la devolvemos */
+        .stApp [data-testid="stIconMaterial"],
+        .stApp [data-testid="stSidebarCollapseButton"] span,
+        .stApp [data-testid="stSidebarCollapsedControl"] span,
+        .stApp [data-testid="collapsedControl"] span,
+        .stApp [data-testid="stExpanderToggleIcon"],
+        .stApp .material-icons, .stApp [class*="material-symbols"] {{
+            font-family: "Material Symbols Rounded", "Material Icons" !important;
+            font-weight: normal !important;
+            font-style: normal !important;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+            font-feature-settings: "liga" !important;
+        }}
+        /* sin boton de pantalla completa sobre el logo */
+        section[data-testid="stSidebar"] button[title="View fullscreen"],
+        section[data-testid="stSidebar"] [data-testid="StyledFullScreenButton"] {{ display: none !important; }}
+        .stApp {{ background-color: {BG_MAIN}; color: {CREMA}; }}
+        header[data-testid="stHeader"] {{ background: transparent; }}
+        .block-container {{ padding-top: 2.2rem; }}
+
+        h1, h2, h3, h4,
+        .stApp h1, .stApp h2, .stApp h3 {{
+            font-family: {FUENTE_TITULO} !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: {CREMA};
+        }}
+        h3 {{ font-size: 1.15rem !important; }}
+
+        /* ---------- sidebar ---------- */
         section[data-testid="stSidebar"] {{
             background-color: {BG_SIDEBAR};
             border-right: 1px solid {BORDE};
         }}
         section[data-testid="stSidebar"] .stButton button {{
-            border: none;
-            border-radius: 10px;
+            border: 1px solid transparent;
+            border-radius: 14px;
             width: 100%;
             text-align: left;
             justify-content: flex-start;
-            padding: 0.6rem 1rem;
+            padding: 0.62rem 1rem;
             margin-bottom: 4px;
             font-weight: 600;
             font-size: 14px;
+            transition: background-color .15s ease, color .15s ease;
         }}
         section[data-testid="stSidebar"] button[kind="secondary"] {{
             background-color: transparent;
@@ -61,129 +118,226 @@ def inject_css():
         }}
         section[data-testid="stSidebar"] button[kind="secondary"]:hover {{
             background-color: {BG_CARD_SOFT};
-            color: {TEXTO_CLARO};
-            border: none;
+            color: {CREMA};
+            border: 1px solid {BORDE};
         }}
         section[data-testid="stSidebar"] button[kind="primary"] {{
-            background-color: {DORADO};
-            color: #1A1A1A;
+            background-color: {CREMA};
+            color: {BG_MAIN};
+            box-shadow: 0 6px 18px rgba(0,0,0,.35);
         }}
         section[data-testid="stSidebar"] button[kind="primary"]:hover {{
-            background-color: {DORADO_SUAVE};
-            color: #1A1A1A;
+            background-color: #F3F0E4;
+            color: {BG_MAIN};
+            border: 1px solid {CREMA};
+        }}
+        section[data-testid="stSidebar"] .stButton button > div {{ justify-content: flex-start; text-align: left; width: 100%; }}
+        section[data-testid="stSidebar"] .stButton button p {{ text-align: left; }}
+        .brand-title {{
+            font-family: {FUENTE_TITULO};
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: {CREMA};
+            font-size: 15px;
+            line-height: 1.2;
+        }}
+        .brand-sub {{
+            font-family: {FUENTE_SC};
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: {TEXTO_MUTED};
+            font-size: 11px;
+            font-weight: 500;
         }}
 
+        /* ---------- encabezados ---------- */
         .hero {{
-            background: linear-gradient(135deg, {BG_CARD} 0%, {BG_MAIN} 100%);
+            background: radial-gradient(circle at 12% 0%, {BG_CARD_SOFT} 0%, {BG_CARD} 55%, {BG_MAIN} 120%);
             border: 1px solid {BORDE};
-            border-radius: 14px;
-            padding: 26px 30px;
-            margin-bottom: 22px;
+            border-radius: 22px;
+            padding: 30px 34px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 40px rgba(0,0,0,.28);
         }}
         .hero h1 {{
-            color: {TEXTO_CLARO};
-            font-size: 28px;
+            color: {CREMA};
+            font-size: 30px;
             margin: 0;
+        }}
+        .hero h1::after {{
+            content: "";
+            display: block;
+            width: 120px;
+            height: 1px;
+            background: linear-gradient(90deg, {VERDE_ACENTO}, transparent);
+            margin-top: 12px;
         }}
         .hero p {{
             color: {VERDE_CLARO};
             font-size: 15px;
-            margin-top: 6px;
+            margin-top: 10px;
         }}
 
         .page-header {{
-            color: {TEXTO_CLARO};
-            font-size: 21px;
+            font-family: {FUENTE_TITULO};
+            color: {CREMA};
+            font-size: 22px;
             font-weight: 700;
-            padding-bottom: 10px;
-            margin-bottom: 18px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
             border-bottom: 1px solid {BORDE};
+            position: relative;
+        }}
+        .page-header::after {{
+            content: "";
+            position: absolute;
+            left: 0; bottom: -2px;
+            width: 70px; height: 3px;
+            border-radius: 2px;
+            background: {VERDE_ACENTO};
         }}
 
+        /* ---------- tarjetas ---------- */
         .kpi-card {{
             background-color: {BG_CARD};
             border: 1px solid {BORDE};
-            border-radius: 14px;
-            padding: 16px 18px;
+            border-radius: 20px;
+            padding: 18px 20px;
             height: 100%;
+            box-shadow: 0 10px 26px rgba(0,0,0,.22);
+            transition: transform .15s ease, border-color .15s ease;
         }}
+        .kpi-card:hover {{ transform: translateY(-2px); border-color: {VERDE_ACENTO}; }}
         .kpi-icon {{
             display:inline-flex; align-items:center; justify-content:center;
-            width: 38px; height: 38px; border-radius: 50%;
+            width: 40px; height: 40px; border-radius: 50%;
             background-color: {BG_CARD_SOFT};
-            color: {DORADO};
+            border: 1px solid {BORDE};
+            color: {VERDE_CLARO};
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.4px;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }}
-        .kpi-label {{ color: {TEXTO_MUTED}; font-size: 13px; font-weight: 600; }}
-        .kpi-value {{ color: {TEXTO_CLARO}; font-size: 26px; font-weight: 800; margin-top: 2px;}}
+        .kpi-label {{
+            font-family: {FUENTE_SC};
+            color: {TEXTO_MUTED};
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }}
+        .kpi-value {{ color: {CREMA}; font-size: 28px; font-weight: 800; margin-top: 2px; }}
         .kpi-delta {{ font-size: 12.5px; font-weight: 700; margin-top: 4px; }}
         .kpi-delta.up {{ color: {VERDE_CLARO}; }}
-        .kpi-delta.down {{ color: #D98888; }}
+        .kpi-delta.down {{ color: {ROJO}; }}
 
         .decision-box {{
-            background-color: {BG_CARD_SOFT};
-            border-left: 5px solid {DORADO};
-            color: {DORADO_SUAVE};
+            background-color: {BANNER};
+            color: {BG_CARD};
             font-weight: 700;
             font-size: 14.5px;
-            padding: 14px 18px;
-            border-radius: 8px;
+            padding: 16px 20px;
+            border-radius: 18px;
+            border-left: 6px solid {VERDE_ACENTO};
             margin: 14px 0 22px 0;
         }}
 
         .req-card {{
             background-color: {BG_CARD};
             border: 1px solid {BORDE};
-            border-radius: 14px;
-            padding: 18px;
+            border-radius: 20px;
+            padding: 20px;
             min-height: 215px;
         }}
-        .req-card .tag {{ color: {DORADO}; font-weight: 800; font-size: 14px; margin-bottom: 8px;}}
-        .req-card .q {{ color: {TEXTO_CLARO}; font-weight: 700; font-size: 13px; margin-bottom: 8px;}}
+        .req-card .tag {{ font-family: {FUENTE_TITULO}; color: {DORADO}; font-weight: 700; font-size: 14px; letter-spacing: .12em; margin-bottom: 8px;}}
+        .req-card .q {{ color: {CREMA}; font-weight: 700; font-size: 13px; margin-bottom: 8px;}}
         .req-card .d {{ color: {TEXTO_MUTED}; font-size: 12.5px; }}
 
         .plan-card {{
             background-color: {BG_CARD};
             border: 1px solid {BORDE};
             border-top: 4px solid var(--plan-color, {DORADO});
-            border-radius: 12px;
-            padding: 16px 18px;
+            border-radius: 18px;
+            padding: 18px 20px;
             height: 100%;
         }}
-        .plan-card .nivel {{ font-weight: 800; font-size: 14px; margin-bottom: 6px; }}
-        .plan-card .accion {{ color: {TEXTO_CLARO}; font-weight: 700; font-size: 13px; margin-bottom: 6px; }}
+        .plan-card .nivel {{ font-family: {FUENTE_SC}; font-weight: 700; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }}
+        .plan-card .accion {{ color: {CREMA}; font-weight: 700; font-size: 13px; margin-bottom: 6px; }}
         .plan-card .canal {{ color: {TEXTO_MUTED}; font-size: 12px; }}
 
         .pill {{
-            display:inline-block; padding: 2px 10px; border-radius: 999px;
+            display:inline-block; padding: 3px 12px; border-radius: 999px;
             font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px;
         }}
-        .pill-alta {{ background-color: rgba(95,148,112,0.22); color: {VERDE_CLARO}; }}
-        .pill-media {{ background-color: rgba(201,166,107,0.22); color: {DORADO_SUAVE}; }}
-        .pill-baja {{ background-color: rgba(217,136,136,0.18); color: #D98888; }}
+        .pill-alta {{ background-color: rgba(94,140,106,0.25); color: {VERDE_CLARO}; }}
+        .pill-media {{ background-color: rgba(181,160,90,0.22); color: {DORADO_SUAVE}; }}
+        .pill-baja {{ background-color: rgba(201,123,106,0.20); color: {ROJO}; }}
 
-        div[data-testid="stMetric"] {{ background-color: {BG_CARD}; border-radius:12px; padding:12px 16px;}}
+        div[data-testid="stMetric"] {{
+            background-color: {BG_CARD};
+            border: 1px solid {BORDE};
+            border-radius: 18px;
+            padding: 14px 18px;
+        }}
+
+        /* ---------- widgets de Streamlit ---------- */
+        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div,
+        .stTextInput input, .stNumberInput input, .stDateInput input {{
+            background-color: {BG_CARD} !important;
+            border: 1px solid {BORDE} !important;
+            border-radius: 14px !important;
+            color: {CREMA} !important;
+        }}
+        .stTabs [data-baseweb="tab-list"] {{ gap: 6px; border-bottom: 1px solid {BORDE}; }}
+        .stTabs [data-baseweb="tab"] {{
+            border-radius: 12px 12px 0 0;
+            color: {TEXTO_MUTED};
+            font-weight: 600;
+        }}
+        .stTabs [aria-selected="true"] {{ color: {CREMA}; }}
+        .stTabs [data-baseweb="tab-highlight"] {{ background-color: {VERDE_ACENTO}; }}
+        div[data-testid="stExpander"] {{
+            background-color: {BG_CARD};
+            border: 1px solid {BORDE};
+            border-radius: 16px;
+        }}
+        div[data-testid="stDataFrame"] {{
+            border: 1px solid {BORDE};
+            border-radius: 16px;
+            overflow: hidden;
+        }}
+        div[data-testid="stPlotlyChart"] {{
+            border: 1px solid {BORDE};
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(0,0,0,.22);
+        }}
+        .stButton button {{ border-radius: 14px; font-weight: 600; }}
+        hr {{ border-color: {BORDE}; }}
 
         table.tabla-decisiones {{
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
-            color: {TEXTO_CLARO};
+            color: {CREMA};
             margin-bottom: 10px;
         }}
         table.tabla-decisiones th {{
             text-align: left;
+            font-family: {FUENTE_SC};
             color: {TEXTO_MUTED};
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
             border-bottom: 1px solid {BORDE};
             padding: 8px 10px;
         }}
         table.tabla-decisiones td {{
-            padding: 8px 10px;
+            padding: 9px 10px;
             border-bottom: 1px solid {BORDE};
         }}
         table.tabla-decisiones tr:hover td {{ background-color: {BG_CARD_SOFT}; }}
