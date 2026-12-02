@@ -1,3 +1,4 @@
+import hmac
 import streamlit as st
 from styles import inject_css
 from db import test_connection
@@ -10,6 +11,29 @@ st.set_page_config(
 )
 
 inject_css()
+
+
+def _check_password():
+    """Pide una clave de acceso. La clave vive en st.secrets["app_password"]."""
+    clave = st.secrets.get("app_password", "")
+    if not clave:
+        st.error("Acceso no configurado: falta 'app_password' en Secrets.")
+        return False
+    if st.session_state.get("autenticado"):
+        return True
+    st.markdown("### Agrolink Business Intelligence")
+    entrada = st.text_input("Clave de acceso", type="password")
+    if entrada:
+        if hmac.compare_digest(entrada.encode(), str(clave).encode()):
+            st.session_state.autenticado = True
+            st.rerun()
+        else:
+            st.error("Clave incorrecta.")
+    return False
+
+
+if not _check_password():
+    st.stop()
 
 PAGINAS = {
     "Inicio": inicio,
